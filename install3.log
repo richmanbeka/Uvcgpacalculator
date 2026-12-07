@@ -1,0 +1,170 @@
+Progress: resolved 1, reused 0, downloaded 0, added 0
+[WARN] deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+Progress: resolved 3, reused 3, downloaded 0, added 0
+Progress: resolved 4, reused 3, downloaded 0, added 0
+Progress: resolved 5, reused 5, downloaded 0, added 0
+Progress: resolved 6, reused 5, downloaded 0, added 0
+Progress: resolved 6, reused 6, downloaded 0, added 0
+[WARN] Request took 14016ms: https://registry.npmmirror.com/tailwindcss
+Progress: resolved 7, reused 6, downloaded 0, added 0
+Progress: resolved 7, reused 7, downloaded 0, added 0
+Progress: resolved 8, reused 7, downloaded 0, added 0
+Progress: resolved 8, reused 8, downloaded 0, added 0
+[WARN] Request took 29613ms: https://registry.npmmirror.com/typescript
+[WARN] Request took 30303ms: https://registry.npmmirror.com/react-dom
+[WARN] Request took 34742ms: https://registry.npmmirror.com/next
+Progress: resolved 9, reused 8, downloaded 0, added 0
+Progress: resolved 9, reused 9, downloaded 0, added 0
+[WARN] Request took 29760ms: https://registry.npmmirror.com/typescript
+Progress: resolved 10, reused 9, downloaded 0, added 0
+Progress: resolved 10, reused 10, downloaded 0, added 0
+[WARN] Request took 26878ms: https://registry.npmmirror.com/next
+Progress: resolved 11, reused 10, downloaded 0, added 0
+Progress: resolved 14, reused 13, downloaded 0, added 0
+Progress: resolved 43, reused 39, downloaded 0, added 0
+Progress: resolved 51, reused 50, downloaded 0, added 0
+Progress: resolved 52, reused 51, downloaded 0, added 0
+Progress: resolved 53, reused 51, downloaded 0, added 0
+Progress: resolved 54, reused 53, downloaded 0, added 0
+Progress: resolved 55, reused 54, downloaded 0, added 0
+Progress: resolved 57, reused 56, downloaded 0, added 0
+Progress: resolved 58, reused 56, downloaded 0, added 0
+Progress: resolved 58, reused 57, downloaded 0, added 0
+[WARN] Request took 12073ms: https://registry.npmmirror.com/typescript-eslint
+Progress: resolved 59, reused 57, downloaded 0, added 0
+Progress: resolved 59, reused 58, downloaded 0, added 0
+[WARN] Request took 13224ms: https://registry.npmmirror.com/caniuse-lite
+[WARN] Request took 13828ms: https://registry.npmmirror.com/postcss
+Progress: resolved 61, reused 60, downloaded 0, added 0
+[WARN] Request took 17705ms: https://registry.npmmirror.com/@tailwindcss%2Fnode
+[WARN] Request took 21080ms: https://registry.npmmirror.com/scheduler
+[WARN] Request took 23928ms: https://registry.npmmirror.com/@tailwindcss%2Foxide
+Progress: resolved 62, reused 60, downloaded 0, added 0
+Progress: resolved 63, reused 62, downloaded 0, added 0
+[WARN] Request took 32117ms: https://registry.npmmirror.com/@next%2Feslint-plugin-next
+[WARN] Request took 42786ms: https://registry.npmmirror.com/@next%2Fenv
+[WARN] Request took 43065ms: https://registry.npmmirror.com/@next%2Fswc-win32-x64-msvc
+Progress: resolved 64, reused 62, downloaded 0, added 0
+[WARN] Request took 44637ms: https://registry.npmmirror.com/@next%2Fswc-linux-arm64-gnu
+Progress: resolved 65, reused 62, downloaded 0, added 0
+[WARN] Request took 45219ms: https://registry.npmmirror.com/eslint-plugin-react-hooks
+[WARN] Request took 45298ms: https://registry.npmmirror.com/@next%2Fswc-win32-arm64-msvc
+Progress: resolved 66, reused 62, downloaded 0, added 0
+[WARN] Request took 46756ms: https://registry.npmmirror.com/@next%2Fswc-darwin-arm64
+Progress: resolved 67, reused 62, downloaded 0, added 0
+[WARN] Request took 47044ms: https://registry.npmmirror.com/@next%2Fswc-linux-x64-gnu
+[WARN] Request took 47331ms: https://registry.npmmirror.com/@next%2Fswc-linux-arm64-musl
+Progress: resolved 69, reused 62, downloaded 0, added 0
+[WARN] Request took 49318ms: https://registry.npmmirror.com/@next%2Fswc-darwin-x64
+Progress: resolved 70, reused 62, downloaded 0, added 0
+Progress: resolved 71, reused 62, downloaded 0, added 0
+Progress: resolved 71, reused 63, downloaded 0, added 0
+[WARN] Request took 54054ms: https://registry.npmmirror.com/@next%2Fswc-linux-x64-musl
+Progress: resolved 72, reused 63, downloaded 0, added 0
+[WARN] Request took 36994ms: https://registry.npmmirror.com/scheduler
+Progress: resolved 73, reused 63, downloaded 0, added 0
+Progress: resolved 73, reused 64, downloaded 0, added 0
+[WARN] Request took 16968ms: https://registry.npmmirror.com/@next%2Fenv
+Progress: resolved 74, reused 65, downloaded 0, added 0
+[WARN] GET https://registry.npmmirror.com/next/-/next-16.4.6.tgz error (23). Will retry in 10 seconds. 8 retries left.
+[WARN] Request took 30537ms: https://registry.npmmirror.com/@next%2Feslint-plugin-next
+Progress: resolved 75, reused 65, downloaded 0, added 0
+Progress: resolved 90, reused 79, downloaded 0, added 0
+Progress: resolved 97, reused 86, downloaded 0, added 0
+Progress: resolved 108, reused 94, downloaded 0, added 0
+Progress: resolved 137, reused 114, downloaded 0, added 0
+Progress: resolved 161, reused 132, downloaded 0, added 0
+Progress: resolved 182, reused 152, downloaded 0, added 0
+Progress: resolved 187, reused 156, downloaded 0, added 0
+Progress: resolved 188, reused 157, downloaded 0, added 0
+Progress: resolved 189, reused 157, downloaded 0, added 0
+Progress: resolved 190, reused 157, downloaded 0, added 0
+Progress: resolved 190, reused 158, downloaded 0, added 0
+[WARN] Request took 22115ms: https://registry.npmmirror.com/array.prototype.findlast
+Progress: resolved 191, reused 158, downloaded 0, added 0
+[WARN] Request took 19088ms: https://registry.npmmirror.com/@tailwindcss%2Foxide-wasm32-wasi
+Progress: resolved 192, reused 159, downloaded 0, added 0
+[WARN] Request took 30499ms: https://registry.npmmirror.com/zod
+Progress: resolved 193, reused 159, downloaded 0, added 0
+[WARN] Request took 28602ms: https://registry.npmmirror.com/@tailwindcss%2Foxide-win32-arm64-msvc
+[WARN] Request took 29021ms: https://registry.npmmirror.com/@tailwindcss%2Foxide-android-arm64
+Progress: resolved 195, reused 160, downloaded 0, added 0
+[WARN] Request took 34547ms: https://registry.npmmirror.com/axe-core
+Progress: resolved 196, reused 160, downloaded 0, added 0
+[WARN] Request took 32292ms: https://registry.npmmirror.com/@tailwindcss%2Foxide-freebsd-x64
+[WARN] Request took 32229ms: https://registry.npmmirror.com/@tailwindcss%2Foxide-darwin-x64
+Progress: resolved 198, reused 161, downloaded 0, added 0
+[WARN] Request took 35673ms: https://registry.npmmirror.com/@tailwindcss%2Foxide-linux-arm64-musl
+Progress: resolved 199, reused 161, downloaded 0, added 0
+[WARN] Request took 35453ms: https://registry.npmmirror.com/@tailwindcss%2Foxide-linux-arm-gnueabihf
+[WARN] Request took 36286ms: https://registry.npmmirror.com/@tailwindcss%2Foxide-linux-x64-gnu
+Progress: resolved 201, reused 162, downloaded 0, added 0
+[WARN] Request took 37624ms: https://registry.npmmirror.com/@tailwindcss%2Foxide-linux-arm64-gnu
+[WARN] Request took 37262ms: https://registry.npmmirror.com/@tailwindcss%2Foxide-win32-x64-msvc
+Progress: resolved 203, reused 162, downloaded 0, added 0
+[WARN] Request took 38488ms: https://registry.npmmirror.com/@tailwindcss%2Foxide-linux-x64-musl
+Progress: resolved 204, reused 162, downloaded 0, added 0
+[WARN] GET https://registry.npmmirror.com/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.4.6.tgz error (23). Will retry in 10 seconds. 8 retries left.
+[WARN] Request took 45516ms: https://registry.npmmirror.com/@tailwindcss%2Foxide-darwin-arm64
+Progress: resolved 205, reused 162, downloaded 0, added 0
+[WARN] Request took 51780ms: https://registry.npmmirror.com/@typescript-eslint%2Ftypescript-estree
+Progress: resolved 206, reused 162, downloaded 0, added 0
+Progress: resolved 206, reused 163, downloaded 0, added 0
+[WARN] Request took 54612ms: https://registry.npmmirror.com/@typescript-eslint%2Feslint-plugin
+Progress: resolved 207, reused 163, downloaded 0, added 0
+Progress: resolved 207, reused 164, downloaded 0, added 0
+[WARN] GET https://registry.npmmirror.com/@typescript-eslint%2Futils error (23). Will retry in 10 seconds. 8 retries left.
+[WARN] GET https://registry.npmmirror.com/@typescript-eslint%2Fparser error (23). Will retry in 10 seconds. 8 retries left.
+[WARN] GET https://registry.npmmirror.com/next/-/next-16.4.6.tgz error (23). Will retry in 1 minute. 7 retries left.
+Progress: resolved 208, reused 164, downloaded 0, added 0
+Progress: resolved 208, reused 165, downloaded 0, added 0
+Progress: resolved 209, reused 165, downloaded 0, added 0
+Progress: resolved 216, reused 173, downloaded 0, added 0
+Progress: resolved 217, reused 174, downloaded 0, added 0
+Progress: resolved 223, reused 180, downloaded 0, added 0
+Progress: resolved 238, reused 194, downloaded 0, added 0
+Progress: resolved 261, reused 204, downloaded 0, added 0
+Progress: resolved 296, reused 229, downloaded 0, added 0
+Progress: resolved 309, reused 238, downloaded 0, added 0
+Progress: resolved 314, reused 242, downloaded 0, added 0
+Progress: resolved 319, reused 247, downloaded 0, added 0
+Progress: resolved 320, reused 247, downloaded 0, added 0
+[WARN] Request took 10616ms: https://registry.npmmirror.com/@typescript-eslint%2Fproject-service
+Progress: resolved 321, reused 248, downloaded 0, added 0
+[WARN] Request took 16759ms: https://registry.npmmirror.com/@typescript-eslint%2Ftypes
+Progress: resolved 322, reused 248, downloaded 0, added 0
+Progress: resolved 322, reused 249, downloaded 0, added 0
+[WARN] Request took 17885ms: https://registry.npmmirror.com/react-is
+[WARN] Request took 21955ms: https://registry.npmmirror.com/@typescript-eslint%2Ftype-utils
+Progress: resolved 323, reused 249, downloaded 0, added 0
+Progress: resolved 323, reused 250, downloaded 0, added 0
+[WARN] Request took 24354ms: https://registry.npmmirror.com/@typescript-eslint%2Fscope-manager
+Progress: resolved 324, reused 250, downloaded 0, added 0
+[WARN] Request took 25065ms: https://registry.npmmirror.com/@typescript-eslint%2Fvisitor-keys
+Progress: resolved 325, reused 252, downloaded 0, added 0
+[WARN] GET https://registry.npmmirror.com/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.4.6.tgz error (23). Will retry in 1 minute. 7 retries left.
+[WARN] Request took 22168ms: https://registry.npmmirror.com/react-is
+Progress: resolved 326, reused 252, downloaded 0, added 0
+Progress: resolved 329, reused 256, downloaded 0, added 0
+Progress: resolved 370, reused 297, downloaded 0, added 0
+Progress: resolved 382, reused 309, downloaded 0, added 0
+Progress: resolved 383, reused 309, downloaded 0, added 0
+Progress: resolved 387, reused 314, downloaded 0, added 0
+Progress: resolved 389, reused 316, downloaded 0, added 0
+Progress: resolved 390, reused 317, downloaded 0, added 0
+Progress: resolved 392, reused 319, downloaded 0, added 0
+Progress: resolved 407, reused 334, downloaded 0, added 0
+Progress: resolved 408, reused 335, downloaded 0, added 0
+Progress: resolved 409, reused 336, downloaded 0, added 0
+Progress: resolved 412, reused 339, downloaded 0, added 0
+Progress: resolved 416, reused 343, downloaded 0, added 0
+Progress: resolved 417, reused 344, downloaded 0, added 0
+Progress: resolved 422, reused 349, downloaded 0, added 0
+Progress: resolved 427, reused 354, downloaded 0, added 0
+[WARN] Request took 25064ms: https://registry.npmmirror.com/@typescript-eslint%2Fparser
+Packages: +354
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+[WARN] GET https://registry.npmmirror.com/next/-/next-16.4.6.tgz error (23). Will retry in 1 minute. 6 retries left.
+[WARN] GET https://registry.npmmirror.com/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.4.6.tgz error (23). Will retry in 1 minute. 6 retries left.
+[WARN] GET https://registry.npmmirror.com/next/-/next-16.4.6.tgz error (23). Will retry in 1 minute. 5 retries left.
+[WARN] GET https://registry.npmmirror.com/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.4.6.tgz error (23). Will retry in 1 minute. 5 retries left.

@@ -1,0 +1,6 @@
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+overrides:
+  next: file:./vendor/next.tgz
+  "@next/swc-linux-x64-gnu": file:./vendor/swc.tgz

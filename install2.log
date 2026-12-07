@@ -1,0 +1,8 @@
+Progress: resolved 1, reused 0, downloaded 0, added 0
+[WARN] deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+Progress: resolved 9, reused 8, downloaded 0, added 0
+Progress: resolved 11, reused 10, downloaded 0, added 0
+[WARN] GET https://registry.npmjs.org/next/-/next-16.4.6.tgz error (23). Will retry in 1 second. 8 retries left.
+[WARN] GET https://registry.npmjs.org/next/-/next-16.4.6.tgz error (23). Will retry in 10 seconds. 7 retries left.
+[WARN] GET https://registry.npmjs.org/next/-/next-16.4.6.tgz error (23). Will retry in 30 seconds. 6 retries left.
+[WARN] GET https://registry.npmjs.org/next/-/next-16.4.6.tgz error (23). Will retry in 30 seconds. 5 retries left.

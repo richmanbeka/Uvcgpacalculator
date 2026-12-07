@@ -1,0 +1,24 @@
+Progress: resolved 1, reused 0, downloaded 0, added 0
+[WARN] deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+Progress: resolved 11, reused 10, downloaded 0, added 0
+Progress: resolved 74, reused 48, downloaded 0, added 0
+Progress: resolved 202, reused 107, downloaded 0, added 0
+Progress: resolved 280, reused 178, downloaded 0, added 0
+Progress: resolved 326, reused 253, downloaded 0, added 0
+Progress: resolved 389, reused 316, downloaded 0, added 0
+Progress: resolved 427, reused 354, downloaded 0, added 0
+Packages: +354
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+[WARN] GET https://registry.npmjs.org/next/-/next-16.4.6.tgz error (23). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.4.6.tgz error (23). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/next/-/next-16.4.6.tgz error (23). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.4.6.tgz error (23). Will retry in 1 minute. 1 retries left.
+[23] The operation was aborted due to timeout
+
+This error happened while installing a direct dependency of /home/richmanbeka/r
+
+TimeoutError: The operation was aborted due to timeout
+    at new DOMException (node:internal/per_context/domexception:76:18)
+    at Timeout._onTimeout (node:internal/abort_controller:155:9)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)

@@ -1,0 +1,10 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+Progress: resolved 1, reused 0, downloaded 0, added 0
+[WARN] deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+Progress: resolved 11, reused 10, downloaded 0, added 0
+Progress: resolved 68, reused 59, downloaded 0, added 0
+Progress: resolved 75, reused 66, downloaded 0, added 0
+[WARN] GET https://registry.npmjs.org/next/-/next-16.4.6.tgz error (23). Will retry in 1 second. 6 retries left.
+[WARN] GET https://registry.npmjs.org/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.4.6.tgz error (23). Will retry in 1 second. 6 retries left.
+[WARN] GET https://registry.npmjs.org/next/-/next-16.4.6.tgz error (23). Will retry in 10 seconds. 5 retries left.
+[WARN] GET https://registry.npmjs.org/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.4.6.tgz error (23). Will retry in 10 seconds. 5 retries left.
