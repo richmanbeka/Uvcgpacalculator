@@ -1,27 +1,7 @@
-import { notFound } from "next/navigation";
-import DepartmentCalculator from "@/app/DepartmentCalculator";
-import { DEPARTMENTS } from "@/lib/departments";
+import { redirect } from "next/navigation";
 
 export const instant = false;
 
-export function generateStaticParams() {
-  return DEPARTMENTS.map((department) => ({
-    departmentSlug: department.slug,
-  }));
-}
-
-export default async function DepartmentPage({
-  params,
-}: {
-  params: Promise<{ departmentSlug: string }>;
-}) {
-  const { departmentSlug } = await params;
-  const department = DEPARTMENTS.find(
-    (item) => item.slug === departmentSlug
-  );
-  if (!department) notFound();
-
-  return (
-    <DepartmentCalculator initialDepartmentSlug={department.slug} />
-  );
+export default function DepartmentPage() {
+  redirect("/");
 }

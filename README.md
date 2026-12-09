@@ -1,32 +1,24 @@
-# Course Grade Calculator
+# CGPA Calculator
 
-A Next.js grade calculator for the Software Engineering and Computing Technology
-five-year curriculum. It includes the shared foundation courses and the Software
-Engineering, Information Technology, Artificial Intelligence, and Cyber Security
-streams.
-
-The home page (`/`) is a searchable department directory. Department records
-added to `DEPARTMENTS` automatically appear in search and use the matching
-`/<department-slug>` calculator route. The manual calculator is available at
-`/manual-calculator` for students who want to enter their own courses.
+A single-page Next.js calculator for entering course names, ECTS credits, and
+marks, then calculating GPA and CGPA on the Ethiopian 4.0 scale.
 
 ## Use the calculator
 
-For a listed department:
+1. Select **Add a course** and search the existing curriculum by course name
+   or code. Select a result to fill its course name and ECTS, or choose
+   **Add a custom course** to enter your own.
+2. Enter each course mark out of 100 and ECTS credits. The matching grade
+   appears automatically.
 
-1. Choose a specialization stream and the year and semester.
-2. Tick courses or enter marks out of 100 directly.
-3. Optionally enter your previous total ECTS and CGPA.
-4. Select **Calculate GPA**. The semester GPA is weighted by each course's
-   ECTS value; CGPA combines that GPA with your previous record, weighted by
-   completed ECTS.
+3. Select **Calculate GPA** to see your GPA, CGPA, ECTS, and grade
+   points.
+4. Use the reset icon to return to the four starter courses.
 
-For manual entry, open **Manual GPA Calculator**, add a row for each course,
-enter its name, ECTS credits, and mark out of 100, then calculate. It also
-supports previous ECTS and CGPA for cumulative results.
-
-Course selections and marks are saved in the current browser. Courses without
-an ECTS value in the supplied curriculum are displayed but excluded from GPA.
+Four foundation courses are shown when you first open the calculator. All
+courses from the available department streams can be found with search.
+Course entries are saved in the current browser.
+The grade scale is displayed in a compact, single-row layout.
 
 | Mark interval | Grade | Grade points |
 | --- | --- | ---: |
@@ -41,10 +33,6 @@ an ECTS value in the supplied curriculum are displayed but excluded from GPA.
 | 45–<50 | C− | 1.75 |
 | 40–<45 | D | 1.00 |
 | <40 | F | 0.00 |
-
-Curriculum data lives in `src/lib/departments.ts`. To add a department, add its
-courses, terms, and streams to `DEPARTMENTS`; the selector and calculator use
-the same data model.
 
 ## Development
 

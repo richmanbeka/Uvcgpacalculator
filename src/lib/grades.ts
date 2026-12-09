@@ -85,10 +85,24 @@ export function combineCgpa(
   return totalPoints / (prevCredits + semCredits);
 }
 
-export function standingOf(cgpa: number): { label: string; tone: string } {
-  if (cgpa >= 3.75) return { label: "Great Distinction", tone: "text-emerald-600" };
-  if (cgpa >= 3.25) return { label: "Distinction", tone: "text-emerald-600" };
-  if (cgpa >= 2.75) return { label: "Very Good", tone: "text-sky-600" };
-  if (cgpa >= 2.0) return { label: "Good", tone: "text-amber-600" };
-  return { label: "Academic Warning", tone: "text-red-600" };
+export type StandingColor = "green" | "yellow" | "red";
+
+export function standingOf(cgpa: number): {
+  label: string;
+  tone: string;
+  color: StandingColor;
+} {
+  if (cgpa >= 3.75) {
+    return { label: "Great Distinction", tone: "text-emerald-600", color: "green" };
+  }
+  if (cgpa >= 3.25) {
+    return { label: "Distinction", tone: "text-emerald-600", color: "green" };
+  }
+  if (cgpa >= 2.75) {
+    return { label: "Very Good", tone: "text-amber-600", color: "yellow" };
+  }
+  if (cgpa >= 2.0) {
+    return { label: "Good", tone: "text-amber-600", color: "yellow" };
+  }
+  return { label: "Academic Warning", tone: "text-red-600", color: "red" };
 }

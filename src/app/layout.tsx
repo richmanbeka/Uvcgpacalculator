@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Student GPA Calculator",
+  title: "CGPA Calculator",
   description:
-    "Choose your department, select courses, enter marks, and calculate your semester GPA on the Ethiopian 4.0 scale.",
+    "Add your courses, marks, and ECTS credits to calculate your GPA and CGPA on the Ethiopian 4.0 scale.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

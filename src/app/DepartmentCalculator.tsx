@@ -1,8 +1,13 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
-import { DEPARTMENTS, type Department, type Semester, type Stream } from "@/lib/departments";
+import { DEPARTMENTS, type Department } from "@/lib/departments";
 import { combineCgpa, gpaOf, gradeFor, standingOf } from "@/lib/grades";
 
 type SavedGrades = {
@@ -14,7 +19,7 @@ type SavedGrades = {
 };
 
 type Calculation = {
-  termKey: string;
+  curriculumKey: string;
   gpa: number;
   cgpa: number;
   ects: number;
@@ -33,7 +38,7 @@ let gradesSnapshot: SavedGrades | undefined;
 const gradesListeners = new Set<() => void>();
 
 const inputCls =
-  "rounded-lg border border-indigo-200/70 bg-white px-3 py-2 text-sm tabular-nums outline-none transition focus:border-purple-400 focus:ring-2 focus:ring-purple-200 disabled:cursor-not-allowed disabled:bg-indigo-50 disabled:text-indigo-300 dark:border-indigo-800 dark:bg-indigo-950/40 dark:focus:ring-purple-900 dark:disabled:bg-indigo-950/20";
+  "rounded-lg border border-indigo-200/70 bg-white px-3 py-2 text-base tabular-nums outline-none transition focus:border-purple-400 focus:ring-2 focus:ring-purple-200 disabled:cursor-not-allowed disabled:bg-indigo-50 disabled:text-indigo-300 sm:text-sm dark:border-indigo-800 dark:bg-indigo-950/40 dark:focus:ring-purple-900 dark:disabled:bg-indigo-950/20";
 
 function isStringRecord(value: unknown): value is Record<string, string> {
   return (
@@ -140,18 +145,6 @@ function courseKey(
   return `${department.slug}:${curriculum}:${year}:${semester}:${courseCode}`;
 }
 
-function semesterFor(
-  department: Department,
-  stream: Stream,
-  year: number,
-  semester: 1 | 2
-): Semester | undefined {
-  const semesters = year <= 3 ? department.coreSemesters : stream.semesters;
-  return semesters.find(
-    (item) => item.year === year && item.semester === semester
-  );
-}
-
 function formatHours(value: number | null) {
   return value === null ? "—" : value;
 }
@@ -168,8 +161,6 @@ export default function DepartmentCalculator({
   const stream =
     department.streams.find((item) => item.slug === streamSlug) ??
     department.streams[0];
-  const [year, setYear] = useState(1);
-  const [semesterNumber, setSemesterNumber] = useState<1 | 2>(1);
   const { selected, marks, previousEcts, previousCgpa, storageError } =
     useSyncExternalStore(
       subscribeToGrades,
@@ -178,23 +169,37 @@ export default function DepartmentCalculator({
     );
   const [calculation, setCalculation] = useState<Calculation | null>(null);
   const [error, setError] = useState("");
+  const firstSpecializationCourseRef = useRef<HTMLElement>(null);
 
-  const activeSemester = useMemo(
-    () => semesterFor(department, stream, year, semesterNumber),
-    [department, stream, year, semesterNumber]
+  const semesterGroups = useMemo(
+    () =>
+      [...department.coreSemesters, ...stream.semesters].sort(
+        (a, b) => a.year - b.year || a.semester - b.semester
+      ),
+    [department, stream]
   );
 
-  const activeTermKey = `${department.slug}:${year}:${semesterNumber}:${
-    year <= 3 ? "core" : stream.slug
-  }`;
+  const curriculumKey = `${department.slug}:${stream.slug}`;
 
-  const chosenCourses = activeSemester?.courses.filter((course) =>
-    selected[
-      courseKey(department, stream.slug, course.code, year, semesterNumber)
-    ]
-  ) ?? [];
+  const courseEntries = useMemo(
+    () =>
+      semesterGroups.flatMap((group) =>
+        group.courses.map((course) => ({
+          course,
+          key: courseKey(
+            department,
+            stream.slug,
+            course.code,
+            group.year,
+            group.semester
+          ),
+        }))
+      ),
+    [department, semesterGroups, stream.slug]
+  );
+  const chosenCourses = courseEntries.filter((entry) => selected[entry.key]);
   const selectedEcts = chosenCourses.reduce(
-    (total, course) => total + (course.ects ?? 0),
+    (total, entry) => total + (entry.course.ects ?? 0),
     0
   );
 
@@ -230,15 +235,19 @@ export default function DepartmentCalculator({
 
   const chooseStream = (slug: string) => {
     setStreamSlug(slug);
-    setYear(4);
-    setSemesterNumber(1);
     setCalculation(null);
     setError("");
+    window.requestAnimationFrame(() =>
+      firstSpecializationCourseRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      })
+    );
   };
 
   const calculate = () => {
     const creditCourses = chosenCourses.filter(
-      (course) => course.ects !== null && course.ects > 0
+      (entry) => entry.course.ects !== null && entry.course.ects > 0
     );
     if (creditCourses.length === 0) {
       setError("Select at least one course with ECTS credits to calculate your GPA.");
@@ -269,15 +278,8 @@ export default function DepartmentCalculator({
       return;
     }
 
-    const incomplete = creditCourses.filter((course) => {
-      const key = courseKey(
-        department,
-        stream.slug,
-        course.code,
-        year,
-        semesterNumber
-      );
-      const mark = marks[key]?.trim();
+    const incomplete = creditCourses.filter((entry) => {
+      const mark = marks[entry.key]?.trim();
       return (
         mark === undefined ||
         mark === "" ||
@@ -290,7 +292,7 @@ export default function DepartmentCalculator({
     if (incomplete.length > 0) {
       setError(
         incomplete.length === 1
-          ? `Enter a mark from 0 to 100 for ${incomplete[0].name}.`
+          ? `Enter a mark from 0 to 100 for ${incomplete[0].course.name}.`
           : `Enter a valid mark from 0 to 100 for all selected courses (${incomplete.length} still need marks).`
       );
       setCalculation(null);
@@ -298,19 +300,9 @@ export default function DepartmentCalculator({
     }
 
     const gpa = gpaOf(
-      creditCourses.map((course) => ({
-        credits: course.ects ?? 0,
-        mark: Number(
-          marks[
-            courseKey(
-              department,
-              stream.slug,
-              course.code,
-              year,
-              semesterNumber
-            )
-          ]
-        ),
+      creditCourses.map((entry) => ({
+        credits: entry.course.ects ?? 0,
+        mark: Number(marks[entry.key]),
       }))
     );
 
@@ -321,16 +313,19 @@ export default function DepartmentCalculator({
     }
 
     setCalculation({
-      termKey: activeTermKey,
+      curriculumKey,
       gpa,
       cgpa: combineCgpa(
         hasPreviousEcts ? completedEcts : 0,
         hasPreviousCgpa ? completedCgpa : 0,
-        creditCourses.reduce((total, course) => total + (course.ects ?? 0), 0),
+        creditCourses.reduce(
+          (total, entry) => total + (entry.course.ects ?? 0),
+          0
+        ),
         gpa
       ),
       ects: creditCourses.reduce(
-        (total, course) => total + (course.ects ?? 0),
+        (total, entry) => total + (entry.course.ects ?? 0),
         0
       ),
       courses: creditCourses.length,
@@ -339,7 +334,7 @@ export default function DepartmentCalculator({
   };
 
   const result =
-    calculation?.termKey === activeTermKey ? calculation : null;
+    calculation?.curriculumKey === curriculumKey ? calculation : null;
   const standing = result ? standingOf(result.cgpa) : null;
 
   return (
@@ -371,8 +366,6 @@ export default function DepartmentCalculator({
                     if (!nextDepartment) return;
                     setDepartmentSlug(nextDepartment.slug);
                     setStreamSlug(nextDepartment.streams[0].slug);
-                    setYear(1);
-                    setSemesterNumber(1);
                     setCalculation(null);
                     setError("");
                   }}
@@ -391,8 +384,8 @@ export default function DepartmentCalculator({
             Course Grade Calculator
           </h1>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-indigo-950/65 dark:text-indigo-100/65 sm:text-base">
-            Select your program, stream, and semester. Tick courses or enter a
-            mark to include them, then calculate your GPA.
+          Select your program and stream, then add marks for the courses you
+          want included in your GPA.
           </p>
           <p className="mt-2 text-xs font-medium text-indigo-700/70 dark:text-indigo-200/60">
             {department.name} · 5-year curriculum
@@ -409,8 +402,13 @@ export default function DepartmentCalculator({
                 Choose your stream
               </h2>
             </div>
-            <p className="text-xs text-indigo-900/50 dark:text-indigo-200/50">
-              Years I–III are shared foundation courses
+            <p
+              role="status"
+              aria-live="polite"
+              className="rounded-xl border border-indigo-200/70 bg-white/70 px-3 py-2 text-xs font-medium text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200"
+            >
+              {stream.name} selected. Courses are shared through Year III and
+              change from Year IV onward.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -422,9 +420,9 @@ export default function DepartmentCalculator({
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => chooseStream(item.slug)}
-                  className={`rounded-2xl border p-4 text-left transition ${
+                  className={`min-h-11 rounded-2xl border p-4 text-left transition ${
                     isActive
-                      ? "border-indigo-400 bg-white shadow-lg shadow-indigo-500/10 ring-2 ring-indigo-200 dark:border-indigo-500 dark:bg-indigo-950/70 dark:ring-indigo-900"
+                      ? "border-indigo-500 bg-indigo-100/80 shadow-lg shadow-indigo-500/15 ring-2 ring-indigo-300 dark:border-indigo-500 dark:bg-indigo-950/90 dark:ring-indigo-800"
                       : "border-white/70 bg-white/55 hover:border-indigo-200 hover:bg-white/85 dark:border-indigo-900 dark:bg-indigo-950/25 dark:hover:bg-indigo-950/50"
                   }`}
                 >
@@ -443,66 +441,18 @@ export default function DepartmentCalculator({
                   <span className="mt-2 block text-xs leading-5 text-indigo-950/55 dark:text-indigo-100/55">
                     {item.description}
                   </span>
+                  <span
+                    className={`mt-3 block text-xs font-semibold ${
+                      isActive
+                        ? "text-indigo-700 dark:text-indigo-200"
+                        : "text-indigo-500 dark:text-indigo-300"
+                    }`}
+                  >
+                    {isActive ? "Selected stream" : "Tap to select"}
+                  </span>
                 </button>
               );
             })}
-          </div>
-        </section>
-
-        <section aria-label="Select academic year and semester" className="card mb-6">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-indigo-500 dark:text-indigo-300">
-                Academic year
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {[1, 2, 3, 4, 5].map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    aria-pressed={year === item}
-                    onClick={() => {
-                      setYear(item);
-                      setCalculation(null);
-                      setError("");
-                    }}
-                    className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                      year === item
-                        ? "btn-gradient"
-                        : "border border-indigo-200/70 bg-white/70 text-indigo-700 hover:bg-white dark:border-indigo-800 dark:bg-indigo-950/30 dark:text-indigo-200"
-                    }`}
-                  >
-                    Year {["I", "II", "III", "IV", "V"][item - 1]}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-indigo-500 dark:text-indigo-300">
-                Semester
-              </p>
-              <div className="flex gap-2">
-                {([1, 2] as const).map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    aria-pressed={semesterNumber === item}
-                    onClick={() => {
-                      setSemesterNumber(item);
-                      setCalculation(null);
-                      setError("");
-                    }}
-                    className={`rounded-xl px-5 py-2 text-sm font-semibold transition ${
-                      semesterNumber === item
-                        ? "btn-gradient"
-                        : "border border-indigo-200/70 bg-white/70 text-indigo-700 hover:bg-white dark:border-indigo-800 dark:bg-indigo-950/30 dark:text-indigo-200"
-                    }`}
-                  >
-                    Semester {item === 1 ? "I" : "II"}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         </section>
 
@@ -515,8 +465,9 @@ export default function DepartmentCalculator({
               </span>
             </h2>
             <p className="mt-1 text-xs leading-5 text-indigo-900/55 dark:text-indigo-200/55">
-              Enter your completed ECTS and CGPA before this semester to include
-              them. Leave both blank if this is your first semester.
+              Enter your completed ECTS and CGPA from before these courses to
+              include them. Leave both blank if there is no previous academic
+              record.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -558,13 +509,13 @@ export default function DepartmentCalculator({
 
         <section
           aria-label="Selected course GPA results"
-          className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+          className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4"
         >
           <div className="card card-gpa">
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-500 dark:text-indigo-300">
-              Semester GPA
+              Selected GPA
             </p>
-            <p className="gradient-text mt-1 text-4xl font-extrabold tabular-nums">
+            <p className="gradient-text mt-1 text-3xl font-extrabold tabular-nums sm:text-4xl">
               {result ? result.gpa.toFixed(2) : "—"}
             </p>
           </div>
@@ -572,7 +523,7 @@ export default function DepartmentCalculator({
             <p className="text-xs font-semibold uppercase tracking-wider text-pink-600 dark:text-pink-300">
               Cumulative CGPA
             </p>
-            <p className="gradient-text mt-1 text-4xl font-extrabold tabular-nums">
+            <p className="gradient-text mt-1 text-3xl font-extrabold tabular-nums sm:text-4xl">
               {result ? result.cgpa.toFixed(2) : "—"}
             </p>
             {standing && (
@@ -585,12 +536,12 @@ export default function DepartmentCalculator({
             <p className="text-xs font-semibold uppercase tracking-wider text-pink-600 dark:text-pink-300">
               Selected ECTS
             </p>
-            <p className="gradient-text mt-1 text-4xl font-extrabold tabular-nums">
+            <p className="gradient-text mt-1 text-3xl font-extrabold tabular-nums sm:text-4xl">
               {result ? result.ects : selectedEcts}
             </p>
             <p className="mt-1 text-xs text-indigo-900/50 dark:text-indigo-200/50">
               {result
-                ? `of ${activeSemester?.ectsTotal ?? 0} semester ECTS`
+                ? `${result.courses} courses counted`
                 : `${chosenCourses.length} selected course${chosenCourses.length === 1 ? "" : "s"}`}
             </p>
           </div>
@@ -598,8 +549,10 @@ export default function DepartmentCalculator({
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-300">
               Courses in calculation
             </p>
-            <p className="mt-1 text-4xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
-              {result ? result.courses : chosenCourses.filter((item) => item.ects !== null).length}
+            <p className="mt-1 text-3xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300 sm:text-4xl">
+              {result
+                ? result.courses
+                : chosenCourses.filter((item) => item.course.ects !== null).length}
             </p>
             <p className="mt-1 text-xs text-indigo-900/50 dark:text-indigo-200/50">
               Only ticked courses with ECTS are counted
@@ -611,147 +564,216 @@ export default function DepartmentCalculator({
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-500 dark:text-indigo-300">
-                {year <= 3 ? "Core / foundation courses" : `${stream.name} stream`}
+                {stream.name} curriculum
               </p>
-              <h2 className="mt-1 text-xl font-bold">
-                Year {["I", "II", "III", "IV", "V"][year - 1]} · Semester{" "}
-                {semesterNumber === 1 ? "I" : "II"}
-              </h2>
+              <h2 className="mt-1 text-xl font-bold">All courses</h2>
+              <p className="mt-1 text-sm text-indigo-900/55 dark:text-indigo-200/55">
+                Select courses, enter their marks, then calculate. GPA and CGPA
+                need a valid mark for every selected course with ECTS credits.
+              </p>
             </div>
-            {activeSemester && (
-              <p className="text-sm text-indigo-900/60 dark:text-indigo-200/60">
-                Catalog total:{" "}
-                <strong className="text-indigo-700 dark:text-indigo-200">
-                  {activeSemester.ectsTotal} ECTS
-                </strong>
-              </p>
-            )}
+            <p className="text-sm text-indigo-900/60 dark:text-indigo-200/60">
+              {courseEntries.length} courses ·{" "}
+              <strong className="text-indigo-700 dark:text-indigo-200">
+                {semesterGroups.reduce((total, group) => total + group.ectsTotal, 0)}{" "}
+                ECTS
+              </strong>
+            </p>
           </div>
 
-          {activeSemester ? (
-            <>
-              <div className="overflow-x-auto">
-                <div className="min-w-[790px]">
-                  <div className="grid grid-cols-[2.5rem_minmax(18rem,1fr)_4.5rem_11rem_6.5rem_4rem] gap-3 border-b border-indigo-100 px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-indigo-400 dark:border-indigo-900 dark:text-indigo-300/70">
-                    <span className="sr-only">Select</span>
-                    <span>Course</span>
-                    <span>ECTS</span>
-                    <span>Contact hours</span>
-                    <span>Mark / 100</span>
-                    <span>Grade</span>
-                  </div>
-                  <div className="divide-y divide-indigo-100/70 dark:divide-indigo-900/70">
-                    {activeSemester.courses.map((course) => {
-                      const key = courseKey(
-                        department,
-                        stream.slug,
-                        course.code,
-                        year,
-                        semesterNumber
-                      );
-                      const isSelected = Boolean(selected[key]);
-                      const markText = marks[key] ?? "";
-                      const mark = markText.trim() ? Number(markText) : NaN;
-                      const validMark =
-                        Number.isFinite(mark) && mark >= 0 && mark <= 100;
-                      const grade = validMark ? gradeFor(mark) : null;
-
-                      return (
-                        <div
-                          key={`${key}:${course.name}`}
-                          className={`grid grid-cols-[2.5rem_minmax(18rem,1fr)_4.5rem_11rem_6.5rem_4rem] items-center gap-3 rounded-lg px-3 py-3 transition ${
-                            isSelected
-                              ? "bg-indigo-50/80 dark:bg-indigo-950/40"
-                              : "hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20"
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={(event) =>
-                              updateSelection(key, event.target.checked)
-                            }
-                            aria-label={`Include ${course.code} ${course.name} in GPA`}
-                            className="h-4 w-4 accent-indigo-600"
-                          />
-                          <div>
-                            <p className="text-sm font-semibold leading-5">
-                              {course.name}
-                            </p>
-                            <p className="mt-0.5 text-xs text-indigo-500 dark:text-indigo-300">
-                              {course.code}
-                              {course.ects === null && (
-                                <span className="ml-2 text-amber-600 dark:text-amber-400">
-                                  no ECTS listed
-                                </span>
-                              )}
-                            </p>
-                          </div>
-                          <span className="text-sm tabular-nums text-indigo-900/75 dark:text-indigo-100/75">
-                            {course.ects ?? "—"}
-                          </span>
-                          <span className="text-xs leading-5 text-indigo-900/55 dark:text-indigo-200/55">
-                            L {formatHours(course.lecture)} · T{" "}
-                            {formatHours(course.tutorial)} · Lab{" "}
-                            {formatHours(course.lab)}
-                            {course.homeStudy !== undefined && (
-                              <>
-                                <br />
-                                Home study {course.homeStudy}
-                              </>
-                            )}
-                          </span>
-                          <input
-                            type="number"
-                            min={0}
-                            max={100}
-                            step="0.01"
-                            inputMode="decimal"
-                            value={markText}
-                            onChange={(event) => updateMark(key, event.target.value)}
-                            disabled={course.ects === null}
-                            aria-label={`Mark out of 100 for ${course.code}`}
-                            placeholder="Enter mark"
-                            className={`${inputCls} w-full`}
-                          />
-                          <span
-                            className={`text-center text-sm font-bold ${
-                              grade?.grade === "F"
-                                ? "text-red-500"
-                                : grade
-                                  ? "gradient-text"
-                                  : "text-indigo-300 dark:text-indigo-700"
-                            }`}
-                          >
-                            {grade?.grade ?? "—"}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-indigo-100 pt-4 dark:border-indigo-900">
-                <p className="max-w-xl text-xs leading-5 text-indigo-900/55 dark:text-indigo-200/55">
-                  GPA is weighted by ECTS. Courses with no ECTS listed (such as
-                  Physical Fitness) are not included in the calculation.
-                </p>
-                <button
-                  type="button"
-                  onClick={calculate}
-                  className="btn-gradient rounded-xl px-6 py-3 text-sm font-bold"
-                >
-                  Calculate GPA
-                </button>
-              </div>
-            </>
-          ) : (
-            <p className="rounded-xl bg-indigo-50/70 px-4 py-8 text-center text-sm text-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-200/60">
-              No courses are listed for this year and semester in the selected
-              stream.
+          <div className="sticky top-2 z-20 -mx-5 mb-4 flex items-center justify-between gap-3 border-y border-indigo-100 bg-white/95 px-5 py-3 shadow-sm backdrop-blur dark:border-indigo-900 dark:bg-indigo-950/95">
+            <p className="min-w-0 text-xs font-medium text-indigo-800 dark:text-indigo-200">
+              {chosenCourses.length} selected · {selectedEcts} ECTS
             </p>
-          )}
+            <button
+              type="button"
+              onClick={calculate}
+              className="btn-gradient min-h-11 shrink-0 rounded-xl px-4 py-2 text-sm font-bold"
+            >
+              Calculate GPA
+            </button>
+          </div>
+
+          <div className="space-y-8">
+            {semesterGroups.map((group) => {
+              const entries = group.courses.map((course) => ({
+                course,
+                key: courseKey(
+                  department,
+                  stream.slug,
+                  course.code,
+                  group.year,
+                  group.semester
+                ),
+              }));
+              const yearName = ["I", "II", "III", "IV", "V"][group.year - 1];
+              const semesterName = group.semester === 1 ? "I" : "II";
+
+              return (
+                <section
+                  key={`${group.year}-${group.semester}`}
+                  ref={
+                    group.year === 4 && group.semester === 1
+                      ? firstSpecializationCourseRef
+                      : undefined
+                  }
+                  aria-labelledby={`year-${group.year}-semester-${group.semester}`}
+                  className="scroll-mt-4"
+                >
+                  <div className="mb-3 flex items-center justify-between gap-3 border-b border-indigo-100 pb-2 dark:border-indigo-900">
+                    <h3
+                      id={`year-${group.year}-semester-${group.semester}`}
+                      className="font-bold"
+                    >
+                      Year {yearName} · Semester {semesterName}
+                    </h3>
+                    <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs font-medium text-indigo-500 dark:text-indigo-300">
+                      <span>
+                        {group.year <= 3
+                          ? "Shared foundation"
+                          : `${stream.abbreviation} stream`}
+                      </span>
+                      <span className="shrink-0">{group.ectsTotal} ECTS</span>
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <div className="md:min-w-[790px]">
+                      <div className="mb-2 hidden grid-cols-[2.5rem_minmax(18rem,1fr)_4.5rem_11rem_6.5rem_4rem] gap-3 border-b border-indigo-100 px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-indigo-400 dark:border-indigo-900 dark:text-indigo-300/70 md:grid">
+                        <span className="sr-only">Select</span>
+                        <span>Course</span>
+                        <span>ECTS</span>
+                        <span>Contact hours</span>
+                        <span>Mark / 100</span>
+                        <span>Grade</span>
+                      </div>
+                      <div className="space-y-3 md:space-y-0 md:divide-y md:divide-indigo-100/70 dark:md:divide-indigo-900/70">
+                        {entries.map(({ course, key }) => {
+                          const isSelected = Boolean(selected[key]);
+                          const markText = marks[key] ?? "";
+                          const mark = markText.trim() ? Number(markText) : NaN;
+                          const grade =
+                            Number.isFinite(mark) && mark >= 0 && mark <= 100
+                              ? gradeFor(mark)
+                              : null;
+
+                          return (
+                            <div
+                              key={key}
+                              className={`grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3 rounded-2xl border p-4 transition md:grid-cols-[2.5rem_minmax(18rem,1fr)_4.5rem_11rem_6.5rem_4rem] md:items-center md:gap-3 md:rounded-lg md:border-0 md:px-3 md:py-3 ${
+                                isSelected
+                                  ? "border-indigo-300 bg-indigo-50/80 dark:border-indigo-700 dark:bg-indigo-950/40 md:bg-indigo-50/80 dark:md:bg-indigo-950/40"
+                                  : "border-indigo-100 bg-white/45 dark:border-indigo-900 dark:bg-indigo-950/20 md:bg-transparent md:hover:bg-indigo-50/40 dark:md:hover:bg-indigo-950/20"
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={(event) =>
+                                  updateSelection(key, event.target.checked)
+                                }
+                                aria-label={`Include ${course.code} ${course.name} in GPA`}
+                                className="mt-1 h-5 w-5 shrink-0 accent-indigo-600 md:mt-0 md:h-4 md:w-4"
+                              />
+                              <div className="min-w-0">
+                                <p className="font-semibold leading-5 md:text-sm">
+                                  {course.name}
+                                </p>
+                                <p className="mt-1 break-words text-xs text-indigo-500 dark:text-indigo-300 md:mt-0.5">
+                                  {course.code}
+                                  {course.ects === null && (
+                                    <span className="ml-2 text-amber-600 dark:text-amber-400">
+                                      no ECTS listed
+                                    </span>
+                                  )}
+                                </p>
+                                {isSelected && (
+                                  <p className="mt-1 text-xs font-semibold text-indigo-700 dark:text-indigo-200 md:hidden">
+                                    Included in GPA
+                                  </p>
+                                )}
+                              </div>
+                              <span className="justify-self-end rounded-lg bg-white/75 px-2.5 py-1 text-xs font-semibold tabular-nums text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-200 md:justify-self-start md:rounded-none md:bg-transparent md:px-0 md:py-0 md:text-sm md:font-normal md:text-indigo-900/75 dark:md:bg-transparent dark:md:text-indigo-100/75">
+                                {course.ects ?? "—"}
+                                <span className="ml-1 md:hidden">
+                                  {course.ects === null ? "" : "ECTS"}
+                                </span>
+                              </span>
+                              <span className="col-span-3 text-xs leading-5 text-indigo-900/55 dark:text-indigo-200/55 md:col-span-1">
+                                Lecture {formatHours(course.lecture)} · Tutorial{" "}
+                                {formatHours(course.tutorial)} · Lab{" "}
+                                {formatHours(course.lab)}
+                                {course.homeStudy !== undefined &&
+                                  ` · Home study ${course.homeStudy}`}
+                              </span>
+                              <label className="col-span-2 text-xs font-medium text-indigo-700 dark:text-indigo-200 md:col-span-1 md:text-sm">
+                                <span className="mb-1 block md:hidden">
+                                  Mark / 100
+                                </span>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={100}
+                                  step="0.01"
+                                  inputMode="decimal"
+                                  value={markText}
+                                  onChange={(event) =>
+                                    updateMark(key, event.target.value)
+                                  }
+                                  disabled={course.ects === null}
+                                  aria-label={`Mark out of 100 for ${course.code}`}
+                                  placeholder="Enter mark"
+                                  className={`${inputCls} w-full`}
+                                />
+                                {course.ects !== null && !grade && (
+                                  <span className="mt-1 block text-[11px] font-normal text-indigo-500 dark:text-indigo-300 md:hidden">
+                                    {markText.trim()
+                                      ? "Enter a mark from 0 to 100"
+                                      : "Enter a mark to see the grade"}
+                                  </span>
+                                )}
+                              </label>
+                              <span
+                                aria-label={
+                                  grade ? `Grade ${grade.grade}` : "No grade yet"
+                                }
+                                className={`flex min-h-11 flex-col items-center justify-center text-center text-sm font-bold md:min-h-0 ${
+                                  grade?.grade === "F"
+                                    ? "text-red-500"
+                                    : grade
+                                      ? "gradient-text"
+                                      : "text-indigo-300 dark:text-indigo-700"
+                                }`}
+                              >
+                                <span className="text-[10px] font-medium uppercase tracking-wide text-indigo-400 dark:text-indigo-300 md:hidden">
+                                  Grade
+                                </span>
+                                {grade?.grade ?? "—"}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+
+          <div className="mt-6 flex flex-col gap-3 border-t border-indigo-100 pt-4 dark:border-indigo-900 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs leading-5 text-indigo-900/55 dark:text-indigo-200/55">
+              GPA is weighted by ECTS. Courses with no ECTS listed (such as
+              Physical Fitness) are not included.
+            </p>
+            <button
+              type="button"
+              onClick={calculate}
+              className="btn-gradient w-full rounded-xl px-6 py-3 text-sm font-bold sm:w-auto"
+            >
+              Calculate GPA
+            </button>
+          </div>
 
           {error && (
             <p
