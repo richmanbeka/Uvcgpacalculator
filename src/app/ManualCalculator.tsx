@@ -1,6 +1,12 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { DEPARTMENTS, type Course } from "@/lib/departments";
 import {
   gpaOf,
@@ -214,6 +220,35 @@ export default function ManualCalculator() {
   const [error, setError] = useState("");
   const [coursePickerOpen, setCoursePickerOpen] = useState(false);
   const [courseSearch, setCourseSearch] = useState("");
+  const coursePickerTriggerRef = useRef<HTMLButtonElement>(null);
+  const coursePickerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!coursePickerOpen) return;
+
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (
+        coursePickerTriggerRef.current?.contains(target) ||
+        coursePickerRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setCoursePickerOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCoursePickerOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [coursePickerOpen]);
+
   const matchingCatalogCourses = useMemo(() => {
     const query = courseSearch.trim().toLowerCase();
     return COURSE_CATALOG.filter(
@@ -418,6 +453,7 @@ export default function ManualCalculator() {
                 <div className="flex shrink-0 flex-nowrap items-center gap-2">
                   <button
                     type="button"
+                    ref={coursePickerTriggerRef}
                     aria-expanded={coursePickerOpen}
                     aria-controls={
                       coursePickerOpen ? "course-catalog-picker" : undefined
@@ -468,6 +504,7 @@ export default function ManualCalculator() {
               {coursePickerOpen && (
                 <section
                   id="course-catalog-picker"
+                  ref={coursePickerRef}
                   aria-label="Course catalog"
                   className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 dark:border-indigo-800 dark:bg-indigo-950/40"
                 >
@@ -563,9 +600,6 @@ export default function ManualCalculator() {
                         className="grid min-w-0 grid-cols-[minmax(0,1fr)_3.25rem_1.9rem_2.5rem_1.75rem] items-center gap-1 rounded-xl border border-indigo-100 bg-white/45 p-1 dark:border-indigo-900 dark:bg-indigo-950/20 sm:grid-cols-[minmax(0,1fr)_6.5rem_4.5rem_5.5rem_2.5rem] sm:items-start sm:gap-2 sm:border-0 sm:bg-transparent sm:p-1"
                       >
                         <label className="min-w-0 text-xs font-medium text-indigo-700 dark:text-indigo-200">
-                          <span className="mb-1 hidden sm:block">
-                            Course {index + 1} title
-                          </span>
                           <input
                             type="text"
                             value={course.name}
