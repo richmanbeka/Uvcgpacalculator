@@ -137,12 +137,9 @@ function getSnapshot(): ManualSnapshot {
         "courses" in parsed &&
         isManualCourseList(parsed.courses)
       ) {
-        const hasLegacyPreviousRecord =
-          parsed.courses.length === 0 &&
-          ("previousEcts" in parsed || "previousCgpa" in parsed);
         manualSnapshot = {
           ...INITIAL_SNAPSHOT,
-          courses: hasLegacyPreviousRecord ? BASIC_COURSES : parsed.courses,
+          courses: parsed.courses.length > 0 ? parsed.courses : BASIC_COURSES,
         };
         return manualSnapshot;
       }
@@ -435,7 +432,7 @@ export default function ManualCalculator() {
         </header>
 
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(18rem,0.8fr)]">
-          <div className="contents lg:block">
+          <div className="contents lg:block lg:space-y-4">
             <section
               aria-labelledby="courses-heading"
               className="order-1 min-w-0 card p-3 sm:p-5 lg:order-none"
