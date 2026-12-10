@@ -435,7 +435,7 @@ export default function ManualCalculator() {
           <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-4">
             <section
               aria-labelledby="courses-heading"
-              className="order-1 min-w-0 card p-3 sm:p-5 lg:order-none lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
+              className="relative order-1 min-w-0 card p-3 sm:p-5 lg:order-none lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
             >
               <div className="relative z-20 -mx-3 mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-indigo-100 bg-white/95 px-3 pb-3 pt-1.5 backdrop-blur dark:border-indigo-900 dark:bg-indigo-950/95 sm:-mx-5 sm:px-5 lg:shrink-0">
                 <div>
@@ -503,7 +503,7 @@ export default function ManualCalculator() {
                   id="course-catalog-picker"
                   ref={coursePickerRef}
                   aria-label="Course catalog"
-                  className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 dark:border-indigo-800 dark:bg-indigo-950/40"
+                  className="absolute left-3 right-3 top-[5.25rem] z-30 max-h-[calc(100%-6.25rem)] overflow-y-auto rounded-xl border border-indigo-200 bg-indigo-50/95 p-3 shadow-xl backdrop-blur dark:border-indigo-800 dark:bg-indigo-950/95 sm:left-5 sm:right-5"
                 >
                   <label className="block text-xs font-semibold text-indigo-800 dark:text-indigo-200">
                     Search the course list
@@ -735,31 +735,32 @@ export default function ManualCalculator() {
               <h2 id="grade-scale-heading" className="mb-3 text-base font-bold">
                 Grade scale
               </h2>
-              <div className="-mx-1 overflow-x-auto px-1">
-                <div className="grid min-w-[18rem] grid-cols-11 gap-1">
-                  {SCALE.map((tier, index) => {
-                    const range =
-                      index === 0
-                        ? `${tier.min}–100`
-                        : tier.min === 0
-                          ? `<${SCALE[index - 1].min}`
-                          : `${tier.min}–<${SCALE[index - 1].min}`;
-                    return (
-                      <div
-                        key={tier.grade}
-                        aria-label={`${range}: ${tier.grade}, ${tier.points.toFixed(2)} points`}
-                        className="min-w-0 rounded-md border border-indigo-100 bg-white/50 px-0 py-1 text-center dark:border-indigo-900 dark:bg-indigo-950/30"
-                      >
-                        <p className="text-[9px] font-bold leading-3 text-indigo-800 dark:text-indigo-100 sm:text-[10px]">
-                          {tier.grade}
-                        </p>
-                        <p className="text-[8px] font-semibold leading-3 tabular-nums text-indigo-500 dark:text-indigo-300 sm:text-[9px]">
-                          {tier.points.toFixed(2)}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
+              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-11">
+                {SCALE.map((tier, index) => {
+                  const range =
+                    index === 0
+                      ? `${tier.min}–100`
+                      : tier.min === 0
+                        ? `<${SCALE[index - 1].min}`
+                        : `${tier.min}–<${SCALE[index - 1].min}`;
+                  return (
+                    <div
+                      key={tier.grade}
+                      aria-label={`${range}: ${tier.grade}, ${tier.points.toFixed(2)} points`}
+                      className="min-w-0 rounded-md border border-indigo-100 bg-white/50 px-1 py-1.5 text-center dark:border-indigo-900 dark:bg-indigo-950/30 lg:px-0"
+                    >
+                      <p className="text-[10px] font-bold leading-4 text-indigo-800 dark:text-indigo-100 sm:text-xs lg:text-[10px]">
+                        {tier.grade}
+                      </p>
+                      <p className="text-[9px] font-semibold leading-4 tabular-nums text-indigo-500 dark:text-indigo-300 lg:text-[8px]">
+                        {tier.points.toFixed(2)}
+                      </p>
+                      <p className="mt-0.5 text-[8px] leading-3 tabular-nums text-indigo-900/45 dark:text-indigo-200/45 lg:hidden">
+                        {range}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
               <p className="mt-2 text-[11px] text-indigo-900/45 dark:text-indigo-200/45">
                 Grade scales may vary by institution.
