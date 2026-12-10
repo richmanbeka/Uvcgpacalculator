@@ -4,7 +4,7 @@ export const SCALE: { min: number; grade: string; points: number }[] = [
   { min: 85, grade: "A", points: 4.0 },
   { min: 80, grade: "A-", points: 3.75 },
   { min: 75, grade: "B+", points: 3.5 },
-  { min: 70, grade: "B", points: 3.0 },
+  { min: 68, grade: "B", points: 3.0 },
   { min: 65, grade: "B-", points: 2.75 },
   { min: 60, grade: "C+", points: 2.5 },
   { min: 50, grade: "C", points: 2.0 },

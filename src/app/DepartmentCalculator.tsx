@@ -796,7 +796,7 @@ export default function DepartmentCalculator({
 
         <footer className="mt-6 text-center text-xs leading-6 text-indigo-900/45 dark:text-indigo-200/45">
           Grade scale: A+ 90–100 (4.00) · A 85–&lt;90 (4.00) · A− 80–&lt;85
-          (3.75) · B+ 75–&lt;80 (3.50) · B 70–&lt;75 (3.00) · B− 65–&lt;70
+          (3.75) · B+ 75–&lt;80 (3.50) · B 68–&lt;75 (3.00) · B− 65–&lt;68
           (2.75)
           <br />
           C+ 60–&lt;65 (2.50) · C 50–&lt;60 (2.00) · C− 45–&lt;50 (1.75) · D

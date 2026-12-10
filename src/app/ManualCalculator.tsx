@@ -383,9 +383,9 @@ export default function ManualCalculator() {
     CGPA_INDICATOR_STYLES[standing?.color ?? "neutral"];
 
   return (
-    <main className="gradient-bg min-h-screen">
-      <div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-6">
-        <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <main className="gradient-bg min-h-screen lg:h-dvh lg:min-h-0 lg:overflow-hidden">
+      <div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:flex lg:h-full lg:flex-col lg:py-3">
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-3 lg:mb-3 lg:shrink-0">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-500 dark:text-indigo-300">
               Ethiopian 4.0 scale
@@ -431,13 +431,13 @@ export default function ManualCalculator() {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(18rem,0.8fr)]">
-          <div className="contents lg:block lg:space-y-4">
+        <div className="grid grid-cols-1 items-start gap-4 lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.65fr)_minmax(18rem,0.8fr)] lg:items-stretch">
+          <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-4">
             <section
               aria-labelledby="courses-heading"
-              className="order-1 min-w-0 card p-3 sm:p-5 lg:order-none"
+              className="order-1 min-w-0 card p-3 sm:p-5 lg:order-none lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
             >
-              <div className="relative z-20 -mx-3 mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-indigo-100 bg-white/95 px-3 pb-3 pt-1.5 backdrop-blur dark:border-indigo-900 dark:bg-indigo-950/95 sm:-mx-5 sm:px-5 lg:sticky lg:top-2">
+              <div className="relative z-20 -mx-3 mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-indigo-100 bg-white/95 px-3 pb-3 pt-1.5 backdrop-blur dark:border-indigo-900 dark:bg-indigo-950/95 sm:-mx-5 sm:px-5 lg:shrink-0">
                 <div>
                   <h2 id="courses-heading" className="text-lg font-bold">
                     Enter your courses
@@ -577,16 +577,16 @@ export default function ManualCalculator() {
                 </section>
               )}
 
-              <div className="mb-2 grid grid-cols-[minmax(0,1fr)_3.25rem_1.9rem_2.5rem_1.75rem] gap-1 border-b border-indigo-100 px-1 pb-2 text-[8px] font-bold uppercase tracking-wide text-indigo-400 dark:border-indigo-900 dark:text-indigo-300/70 sm:grid-cols-[minmax(0,1fr)_6.5rem_4.5rem_5.5rem_2.5rem] sm:gap-2 sm:px-2 sm:text-[10px] sm:tracking-wider">
+              <div className="mb-2 grid grid-cols-[minmax(0,1fr)_3.25rem_1.9rem_2.5rem_1.75rem] gap-1 border-b border-indigo-100 px-1 pb-2 text-[8px] font-bold uppercase tracking-wide text-indigo-400 dark:border-indigo-900 dark:text-indigo-300/70 sm:grid-cols-[minmax(0,1fr)_6.5rem_4.5rem_5.5rem_2.75rem] sm:gap-2 sm:px-2 sm:text-[10px] sm:tracking-wider lg:shrink-0">
                 <span>Course</span>
-                <span>Mark</span>
-                <span>Grade</span>
-                <span>ECTS</span>
+                <span className="text-center">Mark</span>
+                <span className="text-center">Grade</span>
+                <span className="text-center">ECTS</span>
                 <span />
               </div>
 
               {courses.length > 0 ? (
-                <div className="space-y-2">
+                <div className="space-y-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                   {courses.map((course, index) => {
                     const grade = validMark(course.mark)
                       ? gradeFor(Number(course.mark))
@@ -594,7 +594,7 @@ export default function ManualCalculator() {
                     return (
                       <div
                         key={course.id}
-                        className="grid min-w-0 grid-cols-[minmax(0,1fr)_3.25rem_1.9rem_2.5rem_1.75rem] items-center gap-1 rounded-xl border border-indigo-100 bg-white/45 p-1 dark:border-indigo-900 dark:bg-indigo-950/20 sm:grid-cols-[minmax(0,1fr)_6.5rem_4.5rem_5.5rem_2.5rem] sm:items-start sm:gap-2 sm:border-0 sm:bg-transparent sm:p-1"
+                        className="grid min-w-0 grid-cols-[minmax(0,1fr)_3.25rem_1.9rem_2.5rem_1.75rem] items-center gap-1 rounded-xl border border-indigo-100 bg-white/45 p-1 dark:border-indigo-900 dark:bg-indigo-950/20 sm:grid-cols-[minmax(0,1fr)_6.5rem_4.5rem_5.5rem_2.75rem] sm:items-start sm:gap-2 sm:rounded-none sm:border-0 sm:border-b sm:border-indigo-100/70 sm:bg-transparent sm:px-2 sm:pb-2 sm:pt-1 dark:sm:border-indigo-900/70 sm:last:border-b-0"
                       >
                         <label className="min-w-0 text-xs font-medium text-indigo-700 dark:text-indigo-200">
                           <input
@@ -679,9 +679,22 @@ export default function ManualCalculator() {
                           type="button"
                           onClick={() => removeCourse(course.id)}
                           aria-label={`Remove course ${index + 1}`}
-                          className="flex h-10 min-w-0 items-center justify-center rounded-lg border border-red-200/70 px-1 py-2 text-sm text-red-500 transition hover:bg-red-50 dark:border-red-900/50 dark:hover:bg-red-950/50 sm:h-11 sm:px-2"
+                          className="flex h-10 min-w-0 items-center justify-center rounded-lg border border-red-200/70 px-1 py-2 text-red-500 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 dark:border-red-900/50 dark:hover:bg-red-950/50 dark:focus-visible:ring-offset-indigo-950 sm:h-11 sm:px-2"
                         >
-                          <span aria-hidden="true">×</span>
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            className="h-4 w-4"
+                          >
+                            <path
+                              d="M4 7h16M10 11v6m4-6v6M5 7l1 13h12l1-13M9 7V4h6v3"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
                           <span className="sr-only">
                             Remove course {index + 1}
                           </span>
@@ -717,7 +730,7 @@ export default function ManualCalculator() {
 
             <section
               aria-labelledby="grade-scale-heading"
-              className="order-3 min-w-0 card lg:order-none"
+              className="order-3 min-w-0 card lg:order-none lg:shrink-0"
             >
               <h2 id="grade-scale-heading" className="mb-3 text-base font-bold">
                 Grade scale
@@ -754,7 +767,7 @@ export default function ManualCalculator() {
             </section>
           </div>
 
-          <aside className="order-2 min-w-0 space-y-4 lg:order-none lg:sticky lg:top-4">
+          <aside className="order-2 min-w-0 space-y-4 lg:order-none lg:space-y-3">
             <section
               aria-labelledby="cgpa-heading"
               className="card card-standing text-center"
@@ -763,7 +776,7 @@ export default function ManualCalculator() {
                 Your CGPA
               </h2>
               <div
-                className={`mx-auto mt-3 flex h-32 w-32 flex-col items-center justify-center rounded-full border-[6px] bg-white/40 dark:bg-slate-950/30 sm:mt-4 sm:h-40 sm:w-40 ${cgpaIndicatorStyle.circle}`}
+                className={`mx-auto mt-3 flex h-32 w-32 flex-col items-center justify-center rounded-full border-[6px] bg-white/40 dark:bg-slate-950/30 sm:mt-4 sm:h-40 sm:w-40 lg:mt-2 lg:h-28 lg:w-28 ${cgpaIndicatorStyle.circle}`}
               >
                 <p
                   className={`text-3xl font-extrabold tabular-nums sm:text-4xl ${cgpaIndicatorStyle.score}`}
@@ -785,8 +798,8 @@ export default function ManualCalculator() {
               <p className="mt-1 text-xs font-semibold text-indigo-800 dark:text-indigo-200">
                 GPA {result ? result.gpa.toFixed(2) : "—"}
               </p>
-              <div className="mt-4 grid grid-cols-2 gap-2 text-left">
-                <div className="rounded-lg bg-white/50 p-3 dark:bg-indigo-950/30">
+              <div className="mt-4 grid grid-cols-2 gap-2 text-left lg:mt-2">
+                <div className="rounded-lg bg-white/50 p-3 dark:bg-indigo-950/30 lg:p-2">
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">
                     Total ECTS
                   </p>
@@ -794,7 +807,7 @@ export default function ManualCalculator() {
                     {result?.ects ?? 0}
                   </p>
                 </div>
-                <div className="rounded-lg bg-white/50 p-3 dark:bg-indigo-950/30">
+                <div className="rounded-lg bg-white/50 p-3 dark:bg-indigo-950/30 lg:p-2">
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">
                     Grade points
                   </p>
@@ -821,8 +834,21 @@ export default function ManualCalculator() {
           </aside>
         </div>
 
-        <footer className="mt-5 text-center text-xs text-indigo-900/45 dark:text-indigo-200/45">
-          GPA and CGPA use the Ethiopian 4.0 grade scale shown above.
+        <footer className="mt-5 text-center text-xs text-indigo-900/45 dark:text-indigo-200/45 lg:mt-3 lg:shrink-0">
+          <span className="block">
+            GPA and CGPA use the Ethiopian 4.0 grade scale shown above.
+          </span>
+          <span className="mt-1 block">
+            Built by{" "}
+            <a
+              href="https://richmanbeka.github.io/Portfolio/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-indigo-700/70 underline-offset-2 transition hover:text-indigo-700 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:text-indigo-200/70 dark:hover:text-indigo-100"
+            >
+              richmanbeka
+            </a>
+          </span>
         </footer>
       </div>
     </main>
